@@ -1,7 +1,7 @@
 """Copy-bot leaderboard and leader lookup, from the 30-day copier-pair study.
 
-Input: a local DuckDB file built by the ShieldTX unlinkability study
-(github.com/PrafullJ0shi/shieldtx-unlinkability, scripts/demand_prep.py and demand_copy.py)
+Input: a local DuckDB file built by the author's ShieldTX unlinkability study
+(scripts demand_prep.py and demand_copy.py; that repository is private for now)
 from Hydromancer's public hyperliquid-reservoir fills, 19 Oct to 17 Nov 2026 UTC. The file is
 ~370 MB and stays local; this script writes only hashed ids and aggregates.
 

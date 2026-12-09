@@ -41,7 +41,7 @@ Same snapshot as 02. For each coin, each stored liquidation price is placed in a
 
 ## 04 · Copy-bot leaderboard
 
-**Data.** 30 days (19 Oct to 17 Nov 2026 UTC) of full-market Hyperliquid fills from Hydromancer's public archive (`Hydromancer/hyperliquid-reservoir`, CC BY 4.0), prepared in the [ShieldTX unlinkability study](https://github.com/PrafullJ0shi/shieldtx-unlinkability) (scripts `demand_prep.py` and `demand_copy.py`). Leaders are the 1,915 wallets of the [Herd of Top Traders](https://github.com/PrafullJ0shi/herd-of-top-traders) verified tier: real, profitable traders after bot, market-maker and hedger screens. 1,410 of them opened positions in the window.
+**Data.** 30 days (19 Oct to 17 Nov 2026 UTC) of full-market Hyperliquid fills from Hydromancer's public archive (`Hydromancer/hyperliquid-reservoir`, CC BY 4.0), prepared in the author's ShieldTX unlinkability study (repository private for now; scripts `demand_prep.py` and `demand_copy.py`). Leaders are the 1,915 wallets of the [Herd of Top Traders](https://github.com/PrafullJ0shi/herd-of-top-traders) verified tier: real, profitable traders after bot, market-maker and hedger screens. 1,410 of them opened positions in the window.
 
 **Rule, fixed before results.** A leader entry is a cohort wallet opening a perp position from flat (coin, side, first-fill time). A follower match is another wallet opening the same coin and side from flat 0 < lag ≤ 60 s later. A pair is a copier pair when the follower matched at least 10 leader entries and those after-matches are at least 3 × both the count with the follower 60 s *before* and the count with the leader's times shifted +1 h.
 

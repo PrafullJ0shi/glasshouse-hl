@@ -11,7 +11,7 @@ Everything the site loads is in `site/data/`. No file holds an address.
 
 ## Rebuilding the copier files
 
-The input is a ~370 MB DuckDB file built from Hydromancer's public fills by the ShieldTX unlinkability study. To rebuild it, clone that repo, follow its `demand/` instructions, then:
+The input is a ~370 MB DuckDB file built from Hydromancer's public fills by the author's ShieldTX unlinkability study (repository private for now). With that file in place:
 
 ```powershell
 python -m glasshouse.build_copiers --db ..\shieldtx-unlinkability\demand\local\demand.duckdb --out site\data
