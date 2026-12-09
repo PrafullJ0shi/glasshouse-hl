@@ -245,12 +245,13 @@ function spark(hist) {
   const s = $("#t-spark"); s.replaceChildren();
   if (hist.length < 2) { s.setAttribute("viewBox", "0 0 960 40"); s.append(svgEl("text", { x: 0, y: 24 }, `One snapshot so far (${localTime(hist[0]?.[0] * 1000)}). The line fills in as the scheduled job adds snapshots.`)); return; }
   const W = 960, H = 120, xs = hist.map((h) => h[0]), ys = hist.map((h) => h[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys) * 0.95, y1 = Math.max(...ys) * 1.05;
-  const X = (x) => 60 + ((x - x0) / (x1 - x0 || 1)) * (W - 70), Y = (y) => H - 20 - ((y - y0) / (y1 - y0 || 1)) * (H - 30);
-  s.append(svgEl("line", { x1: 60, x2: W - 10, y1: H - 20, y2: H - 20, class: "rule" }));
+  const lo = Math.min(...ys), hi = Math.max(...ys), pad = Math.max((hi - lo) * 0.15, hi * 0.002);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = lo - pad, y1 = hi + pad;
+  const X = (x) => 110 + ((x - x0) / (x1 - x0 || 1)) * (W - 120), Y = (y) => H - 20 - ((y - y0) / (y1 - y0 || 1)) * (H - 30);
+  s.append(svgEl("line", { x1: 110, x2: W - 10, y1: H - 20, y2: H - 20, class: "rule" }));
   s.append(svgEl("polyline", { points: hist.map((h) => `${X(h[0])},${Y(h[1])}`).join(" "), class: "accs", "stroke-width": 1.5 }));
-  s.append(svgEl("text", { x: 0, y: Y(y1 / 1.05) + 4 }, usd(y1 / 1.05)), svgEl("text", { x: 0, y: Y(y0 / 0.95) + 4 }, usd(y0 / 0.95)));
-  s.append(svgEl("text", { x: 60, y: H - 4 }, localTime(x0 * 1000)), svgEl("text", { x: W - 10, y: H - 4, "text-anchor": "end" }, localTime(x1 * 1000)));
+  s.append(svgEl("text", { x: 0, y: Y(hi) + 4 }, `high ${usd(hi)}`), svgEl("text", { x: 0, y: Y(lo) + 12 }, `low ${usd(lo)}`));
+  s.append(svgEl("text", { x: 110, y: H - 4 }, localTime(x0 * 1000)), svgEl("text", { x: W - 10, y: H - 4, "text-anchor": "end" }, localTime(x1 * 1000)));
 }
 
 const STEP = 0.025, SPAN = 0.5, NB = 40, LEVELS = [[1, 0.14], [1e5, 0.3], [1e6, 0.5], [1e7, 0.75], [5e7, 1]];
