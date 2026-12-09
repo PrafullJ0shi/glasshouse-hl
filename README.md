@@ -17,7 +17,7 @@
 
 On Hyperliquid every position, fill and liquidation price is public by design. That is good for transparency and bad for anyone whose edge depends on not being seen. Glasshouse measures that exposure with public data only: no keys, no wallet connection, no backend. The page runs in your browser.
 
-**Live:** https://prafullj0shi.github.io/glasshouse-hl/ · **Author:** Prafull Joshi, [@paradotsol](https://x.com/paradotsol)
+**Live:** https://prafullj0shi.github.io/glasshouse-hl/ · **Author:** [PrafullJ0shi](https://github.com/PrafullJ0shi)
 
 <p align="center"><a href="https://prafullj0shi.github.io/glasshouse-hl/"><img src="docs/screenshots/watched.png" alt="Tool 01: an address's open positions, liquidation prices and exposure score as anyone can read them" width="900"></a></p>
 
@@ -116,7 +116,7 @@ Hydromancer fills ──> ShieldTX study DuckDB ──> build_copiers.py ──>
 
 ## Independence
 
-Glasshouse is an independent research tool by Prafull Joshi. It is not affiliated with, endorsed by or built for Avail or ShieldTX. The exposure it measures is how Hyperliquid works by design; [ShieldTX](https://www.shieldtx.xyz/) is one way to trade Hyperliquid perps without it. Nothing here is investment advice. No address is published by this repo or the site's data files.
+Glasshouse is an independent research tool by [PrafullJ0shi](https://github.com/PrafullJ0shi). It is not affiliated with, endorsed by or built for Avail or ShieldTX. The exposure it measures is how Hyperliquid works by design; [ShieldTX](https://www.shieldtx.xyz/) is one way to trade Hyperliquid perps without it. Nothing here is investment advice. No address is published by this repo or the site's data files.
 
 ## Licence
 
