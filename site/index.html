@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glasshouse · how exposed are Hyperliquid traders?</title>
+<meta name="description" content="Independent research tool: what anyone can read about a Hyperliquid trader from the public API. Positions, liquidation prices, copy-bot reaction times, and an exposure score.">
+<meta name="author" content="Prafull Joshi (@paradotsol)">
+<meta property="og:title" content="Glasshouse · how exposed are Hyperliquid traders?">
+<meta property="og:description" content="Paste a Hyperliquid address and see what anyone can read: positions, liquidation prices, copiers. Live cohort exposure, liquidation map and copy-bot leaderboard.">
+<meta property="og:image" content="https://prafullj0shi.github.io/glasshouse-hl/assets/social-preview.png">
+<meta property="og:url" content="https://prafullj0shi.github.io/glasshouse-hl/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@paradotsol">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="kicker">Independent research · public Hyperliquid data only</div>
+  <h1>Glasshouse</h1>
+  <p class="dek">Every Hyperliquid trade is public. This measures how much of a trader anyone can read, and who reacts to it.</p>
+  <div class="by">By Prafull Joshi · <a href="https://x.com/paradotsol">@paradotsol</a> · <a href="https://github.com/PrafullJ0shi/glasshouse-hl">source on GitHub</a> · cohort snapshot <span data-k="snap">loading</span></div>
+  <div class="figs" aria-label="Headline figures">
+    <div><div class="label"><span class="live-dot"></span>Open positions on view, top accounts</div><div class="fig big" id="h-notional">—</div><div class="note">live marks · tool 02</div></div>
+    <div><div class="label">Liquidation prices anyone can read</div><div class="fig" id="h-liq">—</div><div class="note">same accounts · tool 03</div></div>
+    <div><div class="label">Median copier reaction</div><div class="fig" id="h-lag">—</div><div class="note">30-day study · tool 04</div></div>
+    <div><div class="label">Copier pairs found</div><div class="fig" id="h-pairs">—</div><div class="note" id="h-pairs-n">30-day study · tool 04</div></div>
+  </div>
+  <nav class="toc" aria-label="Tools">
+    <a href="#watched"><span>01</span>Am I being watched?</a>
+    <a href="#ticker"><span>02</span>Live exposure ticker</a>
+    <a href="#map"><span>03</span>Liquidation bounty map</a>
+    <a href="#copiers"><span>04</span>Copy-bot leaderboard</a>
+    <a href="#limits">Method and limits</a>
+  </nav>
+</header>
+
+<!-- 01 -->
+<section class="tool" id="watched">
+  <div class="num">01</div>
+  <div class="body">
+    <h2>Am I being watched?</h2>
+    <p class="claim">Paste any Hyperliquid address. Everything below is what a stranger, a copy bot or a liquidation hunter can read about it right now, with no key and no login.</p>
+    <form class="addr" id="addr-form" autocomplete="off">
+      <label class="hidden" for="addr">Hyperliquid address</label>
+      <input type="text" id="addr" name="addr" placeholder="0x… (42 characters)" spellcheck="false" inputmode="text" aria-label="Hyperliquid address">
+      <button type="submit" id="addr-go">Read it</button>
+    </form>
+    <div class="examples" id="examples">No address handy? Try <button type="button" class="ghost" data-ex="0x010461c14e146ac35fe42271bdc1134ee31c703a">an HLP strategy account</button> (the exchange's own market-making vault, a protocol account, not a person).</div>
+    <div class="status" id="w-status" role="status"></div>
+
+    <div id="w-out" class="hidden">
+      <div class="figs">
+        <div><div class="label">$ visible now</div><div class="fig big" id="w-visible">—</div></div>
+        <div><div class="label">Account value</div><div class="fig" id="w-av">—</div></div>
+        <div><div class="label">Open positions</div><div class="fig" id="w-npos">—</div></div>
+        <div><div class="label">Liquidation prices shown</div><div class="fig" id="w-nliq">—</div></div>
+      </div>
+
+      <h3>Exposure score</h3>
+      <div class="score">
+        <div class="fig"><span id="w-score">—</span><small> / 100 · <span id="w-band"></span></small></div>
+        <div class="bar"><i id="w-bar"></i></div>
+        <div class="parts" id="w-parts"></div>
+      </div>
+
+      <h3>Open positions, as anyone sees them</h3>
+      <div class="tablewrap"><table id="w-pos"><thead><tr><th>Coin</th><th>Side</th><th>Size</th><th>Entry</th><th>Mark</th><th>Notional</th><th>Lev.</th><th>Liq. price</th><th>To liq.</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Habits readable from the last fills</h3>
+      <div class="two">
+        <div>
+          <div class="figs" style="margin-top:0">
+            <div><div class="label">Fills read</div><div class="fig" id="w-fills">—</div><div class="note" id="w-span"></div></div>
+            <div><div class="label">Top coin share</div><div class="fig" id="w-topcoin">—</div><div class="note" id="w-topcoin-n"></div></div>
+          </div>
+          <div class="figs">
+            <div><div class="label">Busiest 6 UTC hours</div><div class="fig" id="w-hours">—</div><div class="note" id="w-hours-n"></div></div>
+            <div><div class="label">Median opening fill</div><div class="fig" id="w-medfill">—</div><div class="note">notional at fill price</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="label">Fills by hour of day (UTC)</div>
+          <svg id="w-hourchart" viewBox="0 0 480 150" role="img" aria-label="Fills by hour of day"></svg>
+        </div>
+      </div>
+
+      <h3>Copy pressure</h3>
+      <p id="w-study"></p>
+      <p>Live check: keep this tab open while the address trades. Glasshouse listens to the public trade feed and counts other wallets that take the same side of the same coin within the window after each opening fill, against the same window before it.</p>
+      <form class="addr" id="watch-form" style="margin-top:0">
+        <label for="win" class="label" style="align-self:center">Window</label>
+        <select id="win"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="30">30 s</option><option value="60">60 s</option></select>
+        <button type="submit" id="watch-go">Start watching</button>
+      </form>
+      <div class="status" id="watch-status"></div>
+      <div class="tablewrap hidden" id="watch-tablewrap"><table id="watch-table"><thead><tr><th>Time (your zone)</th><th>Coin</th><th>Side</th><th>Fill</th><th>Wallets same side, after</th><th>Same side, before</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="method">
+      <p><b>Method.</b> Reads <code>clearinghouseState</code>, <code>userFills</code> (latest 2,000 fills) and <code>metaAndAssetCtxs</code> from <code>api.hyperliquid.xyz/info</code> in your browser. Nothing is sent anywhere else and nothing is stored.</p>
+      <p><b>Score</b> (0 to 100, a heuristic, not a measured probability): size visible up to 30 points (log scale, $1k = 0, $100M = 30); liquidation proximity up to 25 (notional-weighted, 25 at the mark falling to 0 at 30% away); habit up to 25 (half from the share of fills in the top coin, half from how concentrated fills are in six UTC hours, weighted by how many days the fills span up to seven; all scaled down under 20 fills); followed up to 20 (5 per copier wallet found in the 30-day study, 0 if the address was not studied).</p>
+      <p><b>Copy pressure</b> from the study uses the rule in tool 04. The live check counts any same-side taker or maker in the trade feed, whether or not that wallet opened from flat, so it is an upper bound on copying, and the "before" column is the chance baseline to compare it with.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="tool" id="ticker">
+  <div class="num">02</div>
+  <div class="body">
+    <h2>Live exposure ticker</h2>
+    <p class="claim">How many dollars of open positions, and how many liquidation prices, the largest accounts on Hyperliquid are showing to everyone right now.</p>
+    <div class="figs">
+      <div><div class="label"><span class="live-dot" id="t-dot"></span>$ visible, at live marks</div><div class="fig big" id="t-notional">—</div><div class="note" id="t-updated"></div></div>
+      <div><div class="label">Liquidation prices visible</div><div class="fig" id="t-liq">—</div><div class="note" id="t-pos"></div></div>
+    </div>
+    <div class="figs">
+      <div><div class="label">Liq. within 5% of mark</div><div class="fig" id="t-w5">—</div><div class="note">live</div></div>
+      <div><div class="label">Liq. within 10% of mark</div><div class="fig" id="t-w10">—</div><div class="note">live</div></div>
+      <div><div class="label">Accounts with positions</div><div class="fig" id="t-acc">—</div><div class="note" id="t-cohort"></div></div>
+      <div><div class="label">Median leverage</div><div class="fig" id="t-lev">—</div><div class="note">across open positions</div></div>
+    </div>
+    <div class="label">$ visible at each snapshot</div>
+    <svg id="t-spark" viewBox="0 0 960 120" role="img" aria-label="Visible notional over time"></svg>
+    <h3>Largest books by coin</h3>
+    <div class="tablewrap"><table id="t-coins"><thead><tr><th>Coin</th><th>Mark</th><th>Long $</th><th>Short $</th><th>Positions</th><th>Liq. within 5%</th></tr></thead><tbody></tbody></table></div>
+    <div class="method">
+      <p><b>Cohort.</b> <span data-k="cohort-rule"></span>, rebuilt on each snapshot from the public leaderboard. <span data-k="cohort-read"></span></p>
+      <p><b>Live.</b> Positions are read by a scheduled job (<code>clearinghouseState</code> per account) and saved as rounded size and liquidation-price pairs with no addresses. The page re-marks them at live prices from <code>metaAndAssetCtxs</code> every 15 seconds, so the dollar total and the "within 5% / 10%" counts move with the market; the positions themselves are as of the snapshot time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="tool" id="map">
+  <div class="num">03</div>
+  <div class="body">
+    <h2>Liquidation bounty map</h2>
+    <p class="claim">A public liquidation price is a target. This is where the cohort's are, by coin, against the live price. Longs sit left of the mark, shorts right.</p>
+    <div class="legend" id="m-legend"></div>
+    <div class="tablewrap"><svg id="m-heat" role="img" aria-label="Liquidation notional by coin and distance from mark"></svg></div>
+    <h3>Nearest large clusters</h3>
+    <div class="tablewrap"><table id="m-near"><thead><tr><th>Coin</th><th>Side hit</th><th>Price band</th><th>Distance</th><th>Notional at mark</th><th>Positions</th></tr></thead><tbody></tbody></table></div>
+    <div class="method">
+      <p><b>Method.</b> Each cell is the notional (size × live mark) of cohort positions whose liquidation price sits in that 2.5% band of distance from the mark, out to ±50%. Shading has five steps: under $100k, $100k to $1M, $1M to $10M, $10M to $50M, over $50M. Positions with no liquidation price inside ±50% (well-collateralised cross accounts) are left out. "Nearest large clusters" lists, per coin, the band within 15% of the mark holding the most notional, if it holds at least $250k.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="tool" id="copiers">
+  <div class="num">04</div>
+  <div class="body">
+    <h2>Copy-bot leaderboard</h2>
+    <p class="claim">Wallets that repeatedly opened the same trade seconds after a screened profitable trader did, in 30 days of full-market fills. Ids are hashes; no names.</p>
+    <div class="figs">
+      <div><div class="label">Copier pairs found</div><div class="fig big" id="c-pairs">—</div><div class="note" id="c-pairs-n"></div></div>
+      <div><div class="label">Median pair reaction</div><div class="fig" id="c-med">—</div><div class="note" id="c-med-n"></div></div>
+      <div><div class="label">Placebo pairs</div><div class="fig" id="c-placebo">—</div><div class="note">same rule, follower before leader</div></div>
+    </div>
+    <div class="two">
+      <div>
+        <div class="label">Copier pairs by median reaction time</div>
+        <svg id="c-hist" viewBox="0 0 480 170" role="img" aria-label="Histogram of copier pair reaction times"></svg>
+      </div>
+      <div>
+        <p class="note" style="font-size:14px;line-height:20px">The placebo runs the same rule backwards (the follower trades first). It finds <span data-k="placebo"></span> pairs, so a large share of individual pairs could be chance co-movement, and sub-second rows are likely bots trading the same signal or the same block rather than reading a fill. What is solid is the aggregate: after-matches outnumber before-matches, and the excess is largest for $100k to $1M accounts.</p>
+      </div>
+    </div>
+    <form class="addr" id="board-form" style="margin-top:0">
+      <label for="sort" class="label" style="align-self:center">Sort</label>
+      <select id="sort"><option value="fast">Fastest median reaction</option><option value="matched">Most matched entries</option><option value="pairs">Most leaders copied</option></select>
+      <label for="rows" class="label" style="align-self:center">Rows</label>
+      <select id="rows"><option>25</option><option>50</option><option>100</option></select>
+    </form>
+    <div class="tablewrap"><table id="c-board"><thead><tr><th>#</th><th>Copier id</th><th>Median reaction</th><th>Middle half</th><th>≤ 1 s</th><th>Matched entries</th><th>Leaders</th><th>Before (chance)</th></tr></thead><tbody></tbody></table></div>
+    <div class="method">
+      <p><b>Data.</b> <span data-k="c-source"></span>, <span data-k="c-window"></span> UTC. Leaders are the <span data-k="c-cohort"></span> wallets of the Herd of Top Traders verified tier (screened for real, profitable, non-bot traders), <span data-k="c-active"></span> of which opened positions in the window.</p>
+      <p><b>Rule</b> (fixed before results): <span data-k="c-rule"></span>. Reaction time for a copier = the delay from a leader's opening fill to the copier's first matching entry, median over all its matched entries. The board lists copiers with at least <span data-k="c-min"></span> matched entries (<span data-k="c-elig"></span> wallets). Id = first 8 hex characters of sha256 of the address. This is a dated snapshot, not live.</p>
+    </div>
+  </div>
+</section>
+
+<section class="limits" id="limits">
+  <h2>Method and limits</h2>
+  <ul>
+    <li>All data is public: the Hyperliquid info API, the public leaderboard, and Hydromancer's public fill archive. No keys, no wallet connection, no backend. The page runs in your browser.</li>
+    <li>The cohort in tools 02 and 03 is the largest non-vault accounts on the public leaderboard. It is not every trader, and some accounts are market makers or funds, whose exposure is real but whose positions may be hedged elsewhere.</li>
+    <li>Liquidation prices come from the API as the exchange computes them for cross and isolated margin. Cross-margin accounts with deep collateral show none, so the counts understate nothing they could show.</li>
+    <li>Copy detection uses fills only. It cannot see orders, cancels or off-exchange coordination, and the placebo shows that pair-level matches are noisy. Treat a single row as a candidate, not a finding.</li>
+    <li>The exposure score is a heuristic for comparison, not a probability of being copied or hunted.</li>
+    <li>Nothing here is investment advice. No address is published by this site; tools 02 to 04 hold only rounded aggregates and hashes.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Glasshouse is an independent research tool by Prafull Joshi (<a href="https://x.com/paradotsol">@paradotsol</a>, <a href="https://github.com/PrafullJ0shi">GitHub</a>). It is not affiliated with, endorsed by or built for Avail or ShieldTX.</p>
+  <p>The exposure shown here is how Hyperliquid works by design. <a href="https://www.shieldtx.xyz/">ShieldTX</a> is one way to trade Hyperliquid perps without it.</p>
+  <p>Code MIT · data from the public Hyperliquid API and <a href="https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir">Hydromancer/hyperliquid-reservoir</a> (CC BY 4.0) · <span data-k="ver"></span></p>
+</footer>
+</div>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
