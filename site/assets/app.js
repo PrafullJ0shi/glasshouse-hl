@@ -174,8 +174,8 @@ function startWatch() {
   const addr = CURRENT.addr.toLowerCase(), N = parseInt($("#win").value, 10) * 1000;
   const coins = new Set(CURRENT.positions.map((p) => p.coin));
   const fc = {}; CURRENT.fills.forEach((f) => { if (!f.coin.startsWith("@") && !f.coin.includes("/")) fc[f.coin] = (fc[f.coin] || 0) + 1; });
-  Object.entries(fc).sort((a, b) => b[1] - a[1]).slice(0, 6).forEach(([c]) => coins.add(c));
-  [...coins].slice(10).forEach((c) => coins.delete(c));
+  Object.entries(fc).sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([c]) => coins.add(c));
+  [...coins].slice(25).forEach((c) => coins.delete(c));
   if (!coins.size) ["BTC", "ETH", "SOL", "HYPE"].forEach((c) => coins.add(c));
   const trades = {}, seenOids = new Set(), started = Date.now();
   const tb = $("#watch-table tbody");

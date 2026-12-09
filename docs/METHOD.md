@@ -23,7 +23,7 @@ Bands: under 25 low, 25–49 moderate, 50–74 high, 75 and over very high.
 
 **Copy pressure, historical.** The page hashes the address in the browser (first 16 hex of SHA-256 of the lower-case address) and looks it up in `leaders.json`, which holds, per studied trader hash, the number of copier wallets found, their matched entries and the median and fastest pair reaction. The address itself is never sent anywhere but the Hyperliquid API.
 
-**Copy pressure, live.** With the tab open, the page subscribes over WebSocket to `userFills` for the address and to `trades` for its open-position coins and its most-traded coins (up to 10). For each opening fill, it waits for the chosen window (5, 10, 30 or 60 s), then counts distinct wallets on the same side of trades in that coin in the window after the fill, against the same window before it. The trade feed does not say whether those wallets opened from flat, so "after" is an upper bound on copying, and "before" is the chance baseline.
+**Copy pressure, live.** With the tab open, the page subscribes over WebSocket to `userFills` for the address and to `trades` for its open-position coins and its ten most-traded coins (up to 25 coins in all; a coin first seen during the watch is added then, with no "before" baseline for that fill). For each opening fill, it waits for the chosen window (5, 10, 30 or 60 s), then counts distinct wallets on the same side of trades in that coin in the window after the fill, against the same window before it. The trade feed does not say whether those wallets opened from flat, so "after" is an upper bound on copying, and "before" is the chance baseline.
 
 ## 02 · Live exposure ticker
 
