@@ -1,0 +1,5 @@
+# Runtime for the live snapshot (glasshouse.build_exposure) uses only the standard library.
+# The copier rebuild and the tests need these:
+duckdb>=1.0
+numpy>=1.26
+pytest>=8.0
